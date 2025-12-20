@@ -1,33 +1,72 @@
-// src/pages/Dashboard.jsx
-
 import React, { useState, useEffect } from 'react';
 import StatsWidget from '../components/StatsWidget';
 import DashboardCharts from '../charts/DashboardCharts';
-// --- FIX IS HERE ---
 import { useDashboardSocket } from '../hooks/useDashboardSocket';
 import { Users, UserCheck, BookOpen, Calendar } from 'lucide-react';
-
-
+import { dashboardAPI } from '../api/dashboard'; // Import the API service
 
 const Dashboard = () => {
+  // Initialize state with empty/null values. NO DEFAULT DATA.
   const [stats, setStats] = useState({
-    totalStudents: 980,
-    totalTeachers: 85,
-    totalBooks: 2450,
-    attendanceToday: 87,
+    total_students: 0,
+    total_teachers: 0,
+    total_books: 0,
+    attendance_today: 0,
   });
+  const [facultyDistribution, setFacultyDistribution] = useState([]);
+  const [libraryStats, setLibraryStats] = useState({ total: 0, available: 0, issued: 0 });
+  const [loading, setLoading] = useState(true);
 
-  const { attendanceUpdates, libraryUpdates } = useDashboardSocket();
+  // Fetch initial data from the API
+  const fetchDashboardData = async () => {
+    setLoading(true);
+    try {
+      const response = await dashboardAPI.getStats();
+      const data = response.data;
+      setStats({
+        totalStudents: data.total_students,
+        totalTeachers: data.total_teachers,
+        totalBooks: data.total_books,
+        attendanceToday: data.attendance_today,
+      });
+      setFacultyDistribution(data.faculty_distribution || []);
+      setLibraryStats(data.library_stats || { total: 0, available: 0, issued: 0 });
+    } catch (error) {
+      console.error("Failed to fetch dashboard data:", error);
+      // Keep state as is (empty) if fetch fails
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
+    fetchDashboardData();
+  }, []);
 
-    if (attendanceUpdates.length > 0) {
-      console.log('Attendance updates:', attendanceUpdates);
+  // --- WebSocket for Real-time Updates ---
+  const { dashboardData } = useDashboardSocket();
+
+  useEffect(() => {
+    if (dashboardData) {
+      // When a WebSocket message arrives, update the state directly
+      setStats({
+        totalStudents: dashboardData.total_students,
+        totalTeachers: dashboardData.total_teachers,
+        totalBooks: dashboardData.total_books,
+        attendanceToday: dashboardData.attendance_today,
+      });
+      setFacultyDistribution(dashboardData.faculty_distribution || []);
+      setLibraryStats(dashboardData.library_stats || { total: 0, available: 0, issued: 0 });
     }
-    if (libraryUpdates.length > 0) {
-      console.log('Library updates:', libraryUpdates);
-    }
-  }, [attendanceUpdates, libraryUpdates]);
+  }, [dashboardData]);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="loading loading-spinner loading-lg"></div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -39,87 +78,33 @@ const Dashboard = () => {
           title="Total Students" 
           value={stats.totalStudents} 
           icon={<Users size={24} />}
-          trend="up"
-          trendValue="5% from last month"
           color="primary"
         />
         <StatsWidget 
           title="Total Teachers" 
           value={stats.totalTeachers} 
           icon={<UserCheck size={24} />}
-          trend="up"
-          trendValue="2% from last month"
           color="secondary"
         />
         <StatsWidget 
           title="Total Books" 
           value={stats.totalBooks} 
           icon={<BookOpen size={24} />}
-          trend="up"
-          trendValue="8% from last month"
           color="accent"
         />
         <StatsWidget 
           title="Attendance Today" 
           value={`${stats.attendanceToday}%`} 
           icon={<Calendar size={24} />}
-          trend="down"
-          trendValue="3% from yesterday"
           color="info"
         />
       </div>
 
       {/* Charts */}
-      <DashboardCharts />
-
-      {/* Real-time Updates */}
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-base-100 rounded-lg shadow-lg p-4">
-          <h3 className="text-lg font-semibold mb-4">Recent Attendance Updates</h3>
-          <div className="space-y-2 max-h-64 overflow-y-auto">
-            {attendanceUpdates.length > 0 ? (
-              attendanceUpdates.map((update) => (
-                <div key={update.id} className="p-2 bg-base-200 rounded">
-                  <div className="flex justify-between">
-                    <span className="font-medium">{update.studentId}</span>
-                    <span className={`badge ${update.status === 'Present' ? 'badge-success' : 'badge-error'}`}>
-                      {update.status}
-                    </span>
-                  </div>
-                  <div className="text-xs opacity-70">
-                    {update.faculty} • {new Date(update.timestamp).toLocaleTimeString()}
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-center opacity-70">No recent updates</p>
-            )}
-          </div>
-        </div>
-
-        <div className="bg-base-100 rounded-lg shadow-lg p-4">
-          <h3 className="text-lg font-semibold mb-4">Recent Library Updates</h3>
-          <div className="space-y-2 max-h-64 overflow-y-auto">
-            {libraryUpdates.length > 0 ? (
-              libraryUpdates.map((update) => (
-                <div key={update.id} className="p-2 bg-base-200 rounded">
-                  <div className="flex justify-between">
-                    <span className="font-medium">{update.studentId}</span>
-                    <span className={`badge ${update.action === 'Borrowed' ? 'badge-info' : 'badge-success'}`}>
-                      {update.action}
-                    </span>
-                  </div>
-                  <div className="text-xs opacity-70">
-                    {update.bookTitle} • {new Date(update.timestamp).toLocaleTimeString()}
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-center opacity-70">No recent updates</p>
-            )}
-          </div>
-        </div>
-      </div>
+      <DashboardCharts 
+        facultyData={facultyDistribution} 
+        libraryData={libraryStats} 
+      />
     </div>
   );
 };

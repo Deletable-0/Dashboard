@@ -8,6 +8,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recha
 import { Calendar, Search } from 'lucide-react';
 
 const Attendance = () => {
+  // Initialize state as empty arrays. NO DEFAULT DATA.
   const [attendanceData, setAttendanceData] = useState([]);
   const [studentAttendance, setStudentAttendance] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -17,60 +18,45 @@ const Attendance = () => {
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('daywise'); // 'daywise' or 'student'
-  const [attendanceStats, setAttendanceStats] = useState({
-    present: 0,
-    absent: 0,
-  });
+  const [attendanceStats, setAttendanceStats] = useState({ present: 0, absent: 0 });
 
-  // Fetch attendance data
+  // Fetch day-wise attendance data
   const fetchAttendanceData = async () => {
     setLoading(true);
     try {
       const response = await attendanceAPI.getAll(filters);
-      setAttendanceData(response.data);
+      const data = response.data.results || response.data;
+      setAttendanceData(data);
       
-      // Calculate stats
-      const present = response.data.filter(record => record.status === 'Present').length;
-      const absent = response.data.filter(record => record.status === 'Absent').length;
+      // Calculate stats for the pie chart
+      const present = data.filter(record => record.is_present).length;
+      const absent = data.filter(record => !record.is_present).length;
       setAttendanceStats({ present, absent });
     } catch (error) {
       console.error('Error fetching attendance data:', error);
-      // For demo purposes, use dummy data
-      const dummyData = [
-        { id: 1, studentName: 'John Doe', rollNumber: 'BIT001', status: 'Present', subject: 'Data Structures', date: filters.date },
-        { id: 2, studentName: 'Jane Smith', rollNumber: 'BHM001', status: 'Present', subject: 'Hospitality Management', date: filters.date },
-        { id: 3, studentName: 'Bob Johnson', rollNumber: 'CIV001', status: 'Absent', subject: 'Structural Analysis', date: filters.date },
-        { id: 4, studentName: 'Alice Williams', rollNumber: 'BBA001', status: 'Present', subject: 'Business Management', date: filters.date },
-        { id: 5, studentName: 'Charlie Brown', rollNumber: 'BIT002', status: 'Absent', subject: 'Database Management', date: filters.date },
-      ];
-      setAttendanceData(dummyData);
-      
-      const present = dummyData.filter(record => record.status === 'Present').length;
-      const absent = dummyData.filter(record => record.status === 'Absent').length;
-      setAttendanceStats({ present, absent });
+      // On error, ensure state is an empty array
+      setAttendanceData([]);
+      setAttendanceStats({ present: 0, absent: 0 });
     } finally {
       setLoading(false);
     }
   };
 
-  // Search student attendance
+  // Search for a specific student's attendance
   const searchStudentAttendance = async () => {
-    if (!searchQuery.trim()) return;
+    if (!searchQuery.trim()) {
+      setStudentAttendance([]);
+      return;
+    }
     
     setLoading(true);
     try {
       const response = await attendanceAPI.search(searchQuery);
-      setStudentAttendance(response.data);
+      setStudentAttendance(response.data.results || response.data);
     } catch (error) {
       console.error('Error searching student attendance:', error);
-      // For demo purposes, use dummy data
-      setStudentAttendance([
-        { id: 1, subject: 'Data Structures', date: '2023-05-01', status: 'Present' },
-        { id: 2, subject: 'Database Management', date: '2023-05-02', status: 'Present' },
-        { id: 3, subject: 'Web Development', date: '2023-05-03', status: 'Absent' },
-        { id: 4, subject: 'Software Engineering', date: '2023-05-04', status: 'Present' },
-        { id: 5, subject: 'Mobile Application Development', date: '2023-05-05', status: 'Present' },
-      ]);
+      // On error, ensure state is an empty array
+      setStudentAttendance([]);
     } finally {
       setLoading(false);
     }
@@ -104,48 +90,30 @@ const Attendance = () => {
   };
 
   const daywiseColumns = [
-    {
-      title: 'Student',
-      dataIndex: 'studentName',
-    },
-    {
-      title: 'Roll Number',
-      dataIndex: 'rollNumber',
-    },
+    { title: 'Student', dataIndex: 'student_name' },
+    { title: 'Roll Number', dataIndex: 'roll_number' },
     {
       title: 'Present/Absent',
-      dataIndex: 'status',
-      render: (status) => (
-        <span className={`badge ${status === 'Present' ? 'badge-success' : 'badge-error'}`}>
-          {status}
+      dataIndex: 'is_present',
+      render: (isPresent) => (
+        <span className={`badge ${isPresent ? 'badge-success' : 'badge-error'}`}>
+          {isPresent ? 'Present' : 'Absent'}
         </span>
       ),
     },
-    {
-      title: 'Subject',
-      dataIndex: 'subject',
-    },
-    {
-      title: 'Date',
-      dataIndex: 'date',
-    },
+    { title: 'Subject', dataIndex: 'subject' },
+    { title: 'Date', dataIndex: 'date' },
   ];
 
   const studentColumns = [
-    {
-      title: 'Subject',
-      dataIndex: 'subject',
-    },
-    {
-      title: 'Date',
-      dataIndex: 'date',
-    },
+    { title: 'Subject', dataIndex: 'subject' },
+    { title: 'Date', dataIndex: 'date' },
     {
       title: 'Present/Absent',
-      dataIndex: 'status',
-      render: (status) => (
-        <span className={`badge ${status === 'Present' ? 'badge-success' : 'badge-error'}`}>
-          {status}
+      dataIndex: 'is_present',
+      render: (isPresent) => (
+        <span className={`badge ${isPresent ? 'badge-success' : 'badge-error'}`}>
+          {isPresent ? 'Present' : 'Absent'}
         </span>
       ),
     },
@@ -177,14 +145,14 @@ const Attendance = () => {
 
       {/* Tabs */}
       <div className="tabs tabs-boxed mb-6">
-        <a 
+        <a
           className={`tab ${activeTab === 'daywise' ? 'tab-active' : ''}`}
           onClick={() => handleTabChange('daywise')}
         >
           <Calendar size={18} className="mr-2" />
           Day-wise Attendance
         </a>
-        <a 
+        <a
           className={`tab ${activeTab === 'student' ? 'tab-active' : ''}`}
           onClick={() => handleTabChange('student')}
         >
@@ -194,23 +162,23 @@ const Attendance = () => {
       </div>
 
       {activeTab === 'daywise' ? (
-        <div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-            <div className="lg:col-span-2">
-              <Card>
-                <FilterBar 
-                  filters={filterOptions} 
-                  onFilterChange={handleFilterChange}
-                />
-                <Table 
-                  columns={daywiseColumns} 
-                  data={attendanceData} 
-                  loading={loading}
-                />
-              </Card>
-            </div>
-            <div>
-              <Card title="Present vs Absent">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div className="lg:col-span-2">
+            <Card>
+              <FilterBar
+                filters={filterOptions}
+                onFilterChange={handleFilterChange}
+              />
+              <Table
+                columns={daywiseColumns}
+                data={attendanceData}
+                loading={loading}
+              />
+            </Card>
+          </div>
+          <div>
+            <Card title="Present vs Absent">
+              {attendanceData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={300}>
                   <PieChart>
                     <Pie
@@ -231,29 +199,31 @@ const Attendance = () => {
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>
-              </Card>
-            </div>
+              ) : (
+                <div className="flex items-center justify-center h-64">
+                  <p className="text-center opacity-70">No attendance data available</p>
+                </div>
+              )}
+            </Card>
           </div>
         </div>
       ) : (
-        <div>
-          <Card>
-            <div className="form-control w-full max-w-xs mb-4">
-              <input 
-                type="text" 
-                placeholder="Search by roll number or name" 
-                className="input input-bordered w-full" 
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-            <Table 
-              columns={studentColumns} 
-              data={studentAttendance} 
-              loading={loading}
-              emptyMessage="Enter a roll number or name to search"
+        <Card>
+          <div className="form-control w-full max-w-xs mb-4">
+            <input
+              type="text"
+              placeholder="Search by roll number or name"
+              className="input input-bordered w-full"
+              onChange={(e) => handleSearch(e.target.value)}
             />
-          </Card>
-        </div>
+          </div>
+          <Table
+            columns={studentColumns}
+            data={studentAttendance}
+            loading={loading}
+            emptyMessage="Enter a roll number or name to search"
+          />
+        </Card>
       )}
     </div>
   );

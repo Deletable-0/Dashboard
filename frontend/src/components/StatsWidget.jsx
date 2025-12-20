@@ -1,59 +1,24 @@
+// src/components/StatsWidget.jsx
 import React from 'react';
-import { ArrowUp, ArrowDown, Minus } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
-const StatsWidget = ({ 
-  title, 
-  value, 
-  icon, 
-  trend, 
-  trendValue, 
-  color = 'primary',
-  className = '' 
-}) => {
-  const getTrendIcon = () => {
-    if (trend === 'up') return <ArrowUp className="w-4 h-4" />;
-    if (trend === 'down') return <ArrowDown className="w-4 h-4" />;
-    return <Minus className="w-4 h-4" />;
-  };
+const StatsWidget = ({ title, value, icon, trend, trendValue, color, className = '' }) => {
+  // --- DEBUGGING: Log all props to the console ---
+  console.log('StatsWidget Props:', { title, value, icon, trend, trendValue, color, className });
 
-  const getTrendColor = () => {
-    if (trend === 'up') return 'text-success';
-    if (trend === 'down') return 'text-error';
-    return 'text-neutral';
-  };
-
-  const getColorClass = () => {
-    switch (color) {
-      case 'primary':
-        return 'bg-primary text-primary-content';
-      case 'secondary':
-        return 'bg-secondary text-secondary-content';
-      case 'accent':
-        return 'bg-accent text-accent-content';
-      case 'info':
-        return 'bg-info text-info-content';
-      case 'success':
-        return 'bg-success text-success-content';
-      case 'warning':
-        return 'bg-warning text-warning-content';
-      case 'error':
-        return 'bg-error text-error-content';
-      default:
-        return 'bg-primary text-primary-content';
-    }
-  };
+  const IconComponent = React.isValidElement(icon) ? icon : <div className="w-6 h-6 flex items-center justify-center text-primary">Invalid Icon</div>;
 
   return (
     <div className={`stat ${className}`}>
-      <div className={`stat-figure ${getColorClass()} rounded-full p-3`}>
-        {icon}
+      <div className={`stat-figure ${color} text-primary-content rounded-full p-3`}>
+        {IconComponent}
       </div>
       <div className="stat-title">{title}</div>
-      <div className="stat-value">{value}</div>
+      <div className="stat-value text-primary-content">{value}</div>
       {trend && (
-        <div className={`stat-desc flex items-center gap-1 ${getTrendColor()}`}>
-          {getTrendIcon()}
-          {trendValue}
+        <div className="stat-desc flex items-center gap-1">
+          {trend === 'up' ? <TrendingUp size={16} className="text-success" /> : <TrendingDown size={16} className="text-error" />}
+          <span>{trendValue}</span>
         </div>
       )}
     </div>

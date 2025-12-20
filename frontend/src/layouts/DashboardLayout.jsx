@@ -1,9 +1,10 @@
 import React from 'react';
-import { useTheme } from '../context/ThemeContext';
-import Sidebar from '../components/Sidebar';
-import { Sun, Moon, Bell } from 'lucide-react';
+import { Outlet } from 'react-router-dom';
+import { useTheme } from '../hooks/useTheme'; // Correct import path
+import Sidebar from '../components/Sidebar'; // Correct import path
+import { Sun, Moon } from 'lucide-react';
 
-const DashboardLayout = ({ children }) => {
+const DashboardLayout = () => {
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -13,54 +14,52 @@ const DashboardLayout = ({ children }) => {
         {/* Topbar */}
         <div className="navbar bg-base-100 shadow-md">
           <div className="flex-1">
-            <a className="btn btn-ghost normal-case text-xl">College Performance Dashboard</a>
+            <a className="btn btn-ghost normal-case text-xl" href="/">
+              College Dashboard
+            </a>
+          </div>
+          <div className="flex-none gap-2">
+            <div className="dropdown dropdown-end">
+              <label tabIndex={0} className="btn btn-ghost btn-circle avatar">
+                <div className="indicator"></div>
+              </label>
+              <ul tabIndex={0} className="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/faculties">Faculties</a></li>
+                <li><a href="/students">Students</a></li>
+                <li><a href="/teachers">Teachers</a></li>
+                <li><a href="/attendance">Attendance</a></li>
+                <li><a href="/library">Library</a></li>
+                <li><a href="/settings">Settings</a></li>
+              </ul>
+            </div>
           </div>
           <div className="flex-none gap-2">
             <div className="dropdown dropdown-end">
               <label tabIndex={0} className="btn btn-ghost btn-circle">
-                <div className="indicator">
-                  <Bell size={20} />
-                  <span className="badge badge-xs badge-primary indicator-item">3</span>
-                </div>
+                <div className="indicator"></div>
               </label>
-              <div tabIndex={0} className="mt-3 card card-compact dropdown-content w-80 bg-base-100 shadow">
-                <div className="card-body">
-                  <h3 className="card-title">Notifications</h3>
-                  <div className="divider"></div>
-                  <div className="space-y-2">
-                    <div className="alert alert-info">
-                      <div>
-                        <h4 className="font-medium">New attendance update</h4>
-                        <div className="text-xs">BIT faculty attendance updated</div>
-                      </div>
-                    </div>
-                    <div className="alert alert-success">
-                      <div>
-                        <h4 className="font-medium">Book returned</h4>
-                        <div className="text-xs">John Doe returned "Data Structures"</div>
-                      </div>
-                    </div>
-                    <div className="alert alert-warning">
-                      <div>
-                        <h4 className="font-medium">Book due soon</h4>
-                        <div className="text-xs">Jane Smith has a book due tomorrow</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <ul tabIndex={0} className="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/faculties">Faculties</a></li>
+                <li><a href="/students">Students</a></li>
+                <li><a href="/teachers">Teachers</a></li>
+                <li><a href="/attendance">Attendance</a></li>
+                <li><a href="/library">Library</a></li>
+                <li><a href="/settings">Settings</a></li>
+              </ul>
             </div>
-            <button className="btn btn-ghost btn-circle" onClick={toggleTheme}>
-              {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
-            </button>
           </div>
+          <button className="btn btn-ghost btn-circle" onClick={toggleTheme}>
+            {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
+          </button>
         </div>
-
-        {/* Main Content */}
-        <main className="p-4 md:p-6">
-          {children}
-        </main>
       </div>
+
+      {/* Main Content */}
+      <main className="p-4 md:p-6">
+        <Outlet />
+      </main>
     </div>
   );
 };

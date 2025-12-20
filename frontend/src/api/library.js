@@ -2,38 +2,32 @@ import api from './axios';
 
 export const libraryAPI = {
   // Get all books
-  getAllBooks: (params = {}) => api.get('/library/books', { params }),
+  getAllBooks: (params = {}) => api.get('/books/', { params }),
   
   // Get book by ID
-  getBookById: (id) => api.get(`/library/books/${id}`),
+  getBookById: (id) => api.get(`/books/${id}/`),
   
   // Create new book
-  createBook: (data) => api.post('/library/books', data),
+  createBook: (data) => api.post('/books/', data),
   
   // Update book
-  updateBook: (id, data) => api.put(`/library/books/${id}`, data),
+  updateBook: (id, data) => api.put(`/books/${id}/`, data),
   
   // Delete book
-  deleteBook: (id) => api.delete(`/library/books/${id}`),
+  deleteBook: (id) => api.delete(`/books/${id}/`),
   
   // Get all loans
-  getAllLoans: (params = {}) => api.get('/library/loans', { params }),
+  getAllLoans: (params = {}) => api.get('/bookloans/', { params }),
   
   // Get loan by ID
-  getLoanById: (id) => api.get(`/library/loans/${id}`),
+  getLoanById: (id) => api.get(`/bookloans/${id}/`),
   
   // Create new loan
-  createLoan: (data) => api.post('/library/loans', data),
+  createLoan: (data) => api.post('/bookloans/', data),
   
-  // Update loan (return book)
-  updateLoan: (id, data) => api.put(`/library/loans/${id}`, data),
+  // Update loan (for returning a book)
+  updateLoan: (id, data) => api.put(`/bookloans/${id}/`, data),
   
   // Delete loan
-  deleteLoan: (id) => api.delete(`/library/loans/${id}`),
-  
-  // Get library statistics
-  getStats: () => api.get('/library/stats'),
-  
-  // Get library usage trends
-  getUsageTrends: (params = {}) => api.get('/library/trends', { params }),
+  deleteLoan: (id) => api.delete(`/bookloans/${id}/`),
 };

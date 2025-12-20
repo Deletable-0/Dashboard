@@ -2,23 +2,23 @@ import api from './axios';
 
 export const studentsAPI = {
   // Get all students
-  getAll: (params = {}) => api.get('/students', { params }),
+  getAll: (params = {}) => api.get('/students/', { params }),
   
   // Get student by ID
-  getById: (id) => api.get(`/students/${id}`),
+  getById: (id) => api.get(`/students/${id}/`),
   
   // Create new student
-  create: (data) => api.post('/students', data),
+  create: (data) => api.post('/students/', data),
   
   // Update student
-  update: (id, data) => api.put(`/students/${id}`, data),
+  update: (id, data) => api.put(`/students/${id}/`, data),
   
   // Delete student
-  delete: (id) => api.delete(`/students/${id}`),
+  delete: (id) => api.delete(`/students/${id}/`),
   
   // Get students by faculty
-  getByFaculty: (facultyId) => api.get(`/students/faculty/${facultyId}`),
+  getByFaculty: (facultyId) => api.get(`/students/?faculty=${facultyId}`),
   
   // Search students
-  search: (query) => api.get(`/students/search?q=${query}`),
+  search: (query) => api.get(`/students/?search=${query}`),
 };

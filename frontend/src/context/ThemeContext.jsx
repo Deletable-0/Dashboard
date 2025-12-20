@@ -1,8 +1,6 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, createContext } from 'react';
 
-const ThemeContext = createContext();
-
-export const useTheme = () => useContext(ThemeContext);
+export const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
@@ -27,37 +25,25 @@ export const ThemeProvider = ({ children }) => {
 
   useEffect(() => {
     localStorage.setItem('accentColor', accentColor);
-    // Apply accent color to CSS variables
-    document.documentElement.style.setProperty('--accent-color', getAccentColorValue(accentColor));
+    const colors = {
+      blue: '#3b82f6',
+      green: '#10b981',
+      violet: '#8b5cf6',
+    };
+    document.documentElement.style.setProperty('--accent-color', colors[accentColor] || colors.blue);
   }, [accentColor]);
 
   useEffect(() => {
     localStorage.setItem('tableDensity', tableDensity);
   }, [tableDensity]);
 
-  const getAccentColorValue = (color) => {
-    const colors = {
-      blue: '#3b82f6',
-      green: '#10b981',
-      violet: '#8b5cf6',
-    };
-    return colors[color] || colors.blue;
-  };
-
   const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
+    setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
   };
 
   return (
-    <ThemeContext.Provider value={{
-      theme,
-      accentColor,
-      tableDensity,
-      toggleTheme,
-      setAccentColor,
-      setTableDensity
-    }}>
+    <ThemeContext.Provider value={{ theme, accentColor, tableDensity, toggleTheme, setAccentColor, setTableDensity }}>
       {children}
     </ThemeContext.Provider>
   );
-};  
+};
